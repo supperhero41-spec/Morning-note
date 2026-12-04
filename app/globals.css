@@ -154,3 +154,6 @@
   .view-mode-switch:hover{border-color:#8abfaf;background:#eef7f3}
   .view-mode-switch:focus-visible{outline:2px solid #269d84;outline-offset:4px}
 }
+/* Tin bị lọc: bài không vào bản tin, kèm lý do và nút đưa lại. */
+.filtered-news{display:block}.filtered-news>summary{cursor:pointer;font-weight:600;color:var(--navy);font-size:13px}.filtered-news>.help{margin:8px 0 4px}.filtered-news .story-list li{padding:9px 0}.filtered-news .story-title{font-size:14px;line-height:1.45}.filtered-news .inline-stars{margin:5px 0 3px}
+@media print{.filtered-news{display:none!important}}

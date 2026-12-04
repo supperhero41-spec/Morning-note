@@ -1,6 +1,9 @@
 import type { Story, Source, Asset, Quote } from './catalog';
 export const DAY=86400000;
-export function decode(s:string):string {return s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/&#(x[\da-f]+|\d+);/gi,(_,n)=>{const v=n[0].toLowerCase()==='x'?parseInt(n.slice(1),16):Number(n);return v>0&&v<=0x10ffff?String.fromCodePoint(v):''}).replace(/&(?:amp|lt|gt|quot|apos|nbsp);/g,x=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&nbsp;':' '}[x]||x));}
+const entities:Record<string,string>={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',ndash:'–',mdash:'—',hellip:'…',lsquo:'‘',rsquo:'’',ldquo:'“',rdquo:'”',laquo:'«',raquo:'»',middot:'·',deg:'°'};
+// Latin-1 accented letters (&agrave; &Ocirc; …) that Vietnamese publishers leave in titles.
+for(const [suffix,mark] of [['grave','̀'],['acute','́'],['circ','̂'],['tilde','̃'],['uml','̈']])for(const c of 'aeiouyAEIOUY')entities[c+suffix]=(c+mark).normalize('NFC');
+export function decode(s:string):string {return s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/&#(x[\da-f]+|\d+);/gi,(_,n)=>{const v=n[0].toLowerCase()==='x'?parseInt(n.slice(1),16):Number(n);return v>0&&v<=0x10ffff?String.fromCodePoint(v):''}).replace(/&([a-zA-Z]{2,8});/g,(x,name)=>entities[name]??x);}
 export const clean=(s:string)=>decode(s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'').replace(/<[^>]+>/g,' ')).replace(/\s+/g,' ').trim();
 export function field(xml:string,tag:string):string {return decode(xml.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)<\\/'+tag+'>','i'))?.[1]||'').trim();}
 export function dateValue(value:string):number {let s=clean(value);const local=s.match(/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})(?::(\d{2}))?$/);if(local)s=`${local[3]}-${local[2]}-${local[1]}T${local[4]}:${local[5]}:${local[6]||'00'}+07:00`;else if(/^\d{2}\/\d{2}\/\d{4}$/.test(s))return 0;if(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2})?$/.test(s))s=s.replace(' ','T')+'+07:00';if(/^[A-Za-z]{3},? \d{1,2} [A-Za-z]{3} \d{4} \d{2}:\d{2}:\d{2}$/.test(s))s+=' +0700';const n=Date.parse(s);return Number.isFinite(n)?n:0;}

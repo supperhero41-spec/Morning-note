@@ -52,7 +52,7 @@ try{
      if(result.results?.some(r=>r.skipped))break;
      if(result.more&&(!Number.isFinite(result.processed)||result.processed<=previous))break;
      previous=result.processed;
-    }while(result.more&&passes<30);
+    }while(result.more&&passes<40);
     console.log('  done',id);
    }catch(e){errors.push(id+': '+e.message)}
   }
